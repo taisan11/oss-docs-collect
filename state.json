@@ -1,15 +1,15 @@
 {
-  "honojs/website": "192cc118a00d87e823409bccf4a3c12c4979699d",
+  "honojs/website": "356086a9c1cc6c5cc7992551d6bad5339bf464a0",
   "akku1139/hono-ja": "91ca51229fda7b6b17ba9f81a5b276d602f300bc",
   "sircmpwn/wayland-book": "31d37f13921bee84ae814efe25d6aabfdc8177bd",
   "nananapo/veryl-riscv-book": "0572e9da0f1c799899997ad64d901f3e3e10df75",
-  "vitejs/vite": "e89f649086e1fe3b5a8fa73185bffafdae01ed41",
+  "vitejs/vite": "52ae00d49dfed4435783c44792503f85e5b84f6a",
   "vitejs/docs-es": "3d3515fb8ef12b58aaaa1c011519873d61e2cd7e",
   "vitejs/docs-de": "a33550f469be8e73c2fe5b5d7152aa7507391d97",
   "vitejs/docs-pt": "b6c4bac906b471d21d2473df410d32afa7b2cef9",
   "vitejs/docs-fa": "8af0a5ddd4ff8dc6b0203ee1ffbf46b452afcb3f",
   "oxc-project/website": "12924f93e3c5d876a007d3aac0f84796572e60e4",
-  "rolldown/rolldown": "71d8d956509e0076fef9773ef86e998a8ee99466",
+  "rolldown/rolldown": "494c547ffb652b4e181867edfe21499940032d24",
   "vitejs/docs-cn": "fa38b111a3717c5261831df9f8ca4e5329f42695",
   "vitejs/docs-ja": "befabac17850bc70b3c04e481475a8525179eeb9",
   "vitejs/docs-ko": "fd3f9b60ccc166debe4fa6b1679426a6c6592ec7"

@@ -13,6 +13,7 @@ Most of this middleware leverages external libraries.
 - [OIDC Auth](https://github.com/honojs/middleware/tree/main/packages/oidc-auth)
 - [Firebase Auth](https://github.com/honojs/middleware/tree/main/packages/firebase-auth)
 - [Verify RSA JWT (JWKS)](https://github.com/wataruoguchi/verify-rsa-jwt-cloudflare-worker)
+- [Rolebook (authorization)](https://rolebook.dev/docs/hono)
 - [SSOJet Auth](https://github.com/ssojet/ssojet-hono)
 - [Stytch Auth](https://github.com/honojs/middleware/tree/main/packages/stytch-auth)
 - [Shopify Auth](https://github.com/besart-k/hono-shopify-auth)
@@ -42,6 +43,7 @@ Most of this middleware leverages external libraries.
 - [Swagger Editor](https://github.com/honojs/middleware/tree/main/packages/swagger-editor)
 - [Hono OpenAPI](https://github.com/rhinobase/hono-openapi)
 - [hono-zod-openapi](https://github.com/paolostyle/hono-zod-openapi)
+- [RapiDoc](https://github.com/rapi-doc/RapiDoc/tree/master/packages/rapidoc-hono)
 
 ### Development
 
@@ -106,6 +108,7 @@ Most of this middleware leverages external libraries.
 - [idempot-js](https://js.idempot.dev) - spec-compliant middleware, supporting multiple storage backends (redis, postgres, mysql, sqlite)
 - [jsonv-ts (Validator, OpenAPI, MCP)](https://github.com/dswbx/jsonv-ts)
 - [MCP](https://github.com/honojs/middleware/tree/main/packages/mcp)
+- [OpenReceive (Bitcoin Lightning payments into your own wallet)](https://openreceive.org/integrations/hono) ([GitHub](https://github.com/OpenReceive/openreceive/tree/master/packages/js/hono))
 - [Paymos (Crypto payment webhooks & API client)](https://paymos.io/docs/webhooks) ([GitHub](https://github.com/Paymos-labs/hono-paymos))
 - [Session](https://github.com/honojs/middleware/tree/main/packages/session)
 - [StitchAPI (Typed, resilient API calls + SSE)](https://github.com/rejifald/StitchAPI/tree/main/packages/hono)
