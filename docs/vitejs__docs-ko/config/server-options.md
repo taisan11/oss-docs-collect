@@ -381,7 +381,7 @@ createServer()
 - **타입:** `boolean | 'extended'`
 - **기본값:** `true` (Vite 2.7에서 기본적으로 활성화되도록 변경되었습니다.)
 
-작업영역 루트 외부에 있는 파일 제공을 제한합니다.
+[`server.fs.allow`](#server-fs-allow)에 포함되지 않은 파일 제공을 제한합니다. `server.fs.allow`의 기본값은 작업 영역 루트입니다.
 
 `'extended'`로 설정하면 플러그인이 `load` 훅으로 모듈을 로드할 때도 접근 권한을 검사합니다. 단, ID가 `\0`으로 시작하는 모듈은 검사에서 제외합니다.
 
@@ -389,7 +389,7 @@ createServer()
 
 - **타입:** `string[]`
 
-`/@fs/`로 제공할 수 있는 파일을 제한합니다. `server.fs.strict`가 `true` 또는 `'extended'`로 설정된 경우, 이 목록에 포함되지 않았으며 허용된 파일에서 `import` 되는 것도 아닌 외부 파일에 접근하면 403 결과를 반환합니다.
+개발 서버가 제공할 수 있는 파일을 제한합니다. 프로젝트 루트 아래에 있는 파일과 `/@fs/`로 접근하는 파일 모두에 적용됩니다. `server.fs.strict`가 `true` 또는 `'extended'`로 설정된 경우, 이 목록에 포함되지 않았으며 허용된 파일에서 `import` 되는 것도 아닌 외부 파일에 접근하면 403 결과를 반환합니다.
 
 디렉터리와 파일 모두 제공될 수 있습니다.
 
@@ -473,7 +473,7 @@ export default defineConfig({
 - **타입:** `false | (sourcePath: string, sourcemapPath: string) => boolean`
 - **기본값:** `(sourcePath) => /(?:^|[\\/])node_modules(?:[\\/]|$)/.test(sourcePath)`
 
-서버 소스 맵에서 소스 파일을 무시할지 여부로, [`x_google_ignoreList` 소스 맵 확장](https://developer.chrome.com/articles/x-google-ignore-list/) 필드를 채워 넣는 데 사용됩니다.
+서버 소스 맵에서 소스 파일을 무시할지 지정합니다. Vite는 이 설정에 따라 소스 맵의 `ignoreList` 필드를 채웁니다. 이전에는 이 필드를 [`x_google_ignoreList` 소스 맵 확장](https://developer.chrome.com/articles/x-google-ignore-list/)이라고 불렀습니다.
 
 `server.sourcemapIgnoreList`는 개발 서버에서 [`build.rolldownOptions.output.sourcemapIgnoreList`](https://rolldown.rs/reference/OutputOptions.sourcemapIgnoreList)에 해당합니다. 두 옵션의 차이는 Rolldown 함수가 `sourcePath`의 상대 경로로 호출되는 반면, `server.sourcemapIgnoreList`는 절대 경로로 호출된다는 점입니다. 개발 중에는 대부분의 모듈에서 맵과 소스가 같은 폴더에 있으므로, `sourcePath`의 상대 경로가 파일 이름 자체입니다. 이런 경우에는 절대 경로를 사용하면 편리합니다.
 
