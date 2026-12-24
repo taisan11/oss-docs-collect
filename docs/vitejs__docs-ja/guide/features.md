@@ -89,7 +89,7 @@ TypeScript ターゲットが `ES2022` 以降（`ESNext` を含む）の場合�
 
 Vite は [esbuild](https://esbuild.github.io/) と同じ動作に従い、`tsconfig.json` 内の `target` の値を無視します。
 
-開発中に target を指定するには [`oxc.target`](/config/shared-options.html#oxc) オプションを使用することができ、トランスパイルを最小限に抑えるためにデフォルトで `esnext` に設定されます。ビルドでは、[`build.target`](/config/build-options.html#build-target) オプションが優先され、必要に応じて設定することができます。
+開発中に target を指定するには [`oxc.target`](/config/shared-options.html#oxc) オプションを使用することができ、トランスパイルを最小限に抑えるためにデフォルトで `esnext` に設定されます。ビルドでは、[`build.target`](/config/build-options.html#build-target) オプションが `oxc.target` よりも優先され、必要に応じて設定することができます。
 
 #### `emitDecoratorMetadata`
 
@@ -105,7 +105,7 @@ Vite は [esbuild](https://esbuild.github.io/) と同じ動作に従い、`tscon
 
 この機能にはパフォーマンスコストがあり、[TypeScript チームはこのオプションを外部ツールの動作を変えるために使用することを推奨していない](https://www.typescriptlang.org/tsconfig/#paths:~:text=Note%20that%20this%20feature%20does%20not%20change%20how%20import%20paths%20are%20emitted%20by%20tsc%2C%20so%20paths%20should%20only%20be%20used%20to%20inform%20TypeScript%20that%20another%20tool%20has%20this%20mapping%20and%20will%20use%20it%20at%20runtime%20or%20when%20bundling.)ことに注意してください。
 
-### ビルド結果に影響するその他のコンパイラーオプション
+#### ビルド結果に影響するその他のコンパイラーオプション
 
 - [`extends`](https://www.typescriptlang.org/tsconfig#extends)
 - [`importsNotUsedAsValues`](https://www.typescriptlang.org/tsconfig#importsNotUsedAsValues)
@@ -404,6 +404,8 @@ import 'vite/client'
 import InlineWorker from './worker.js?worker&inline'
 ```
 
+`experimental.importAttributes` を有効にすると、アセットの内容を `with { type: 'text' }` で UTF-8 文字列として、または `with { type: 'bytes' }` で `Uint8Array` としてインポートすることもできます。
+
 詳しくは [静的アセットの取り扱い](./assets) を見てください。
 
 ## JSON
@@ -595,6 +597,19 @@ const modules = import.meta.glob('./dir/*.js', {
 })
 ```
 
+#### インポート属性
+
+`experimental.importAttributes` を有効にすると、`with` オプションを使用して、生成される各インポートに属性を渡すことができます。
+
+```js
+const loadMessages = import.meta.glob('./messages/*.txt', {
+  import: 'default',
+  with: { type: 'text' },
+})
+
+const english = await loadMessages['./messages/en.txt']()
+```
+
 #### ベースパス
 
 `base` オプションを使用して、インポートのベースパスを指定することもできます:
@@ -649,7 +664,7 @@ const modules = import.meta.glob('./dir/module*.js', {
 [glob import](#glob-import) と同様に、 Vite は変数を使った動的インポートをサポートしています。
 
 ```ts
-const module = await import(`./dir/${file}.js`)
+const module = await import(`./dir/${file}.js`, { with: { type: 'bytes' } })
 ```
 
 変数は 1 階層分のファイル名しか表さない点に注意してください。`file` が `'foo/bar'` の場合、インポートは失敗します。より高度な使い方をしたい場合は、[glob import](#glob-import) の機能を使うことができます。
@@ -659,14 +674,21 @@ const module = await import(`./dir/${file}.js`)
 - インポートは `./`、`../`、`#` のいずれかで始まる必要があります: ``import(`./dir/${foo}.js`)`` は有効ですが、``import(`${foo}.js`)`` は無効です。
 - インポートはファイル拡張子で終わる必要があります: ``import(`./dir/${foo}.js`)`` は有効ですが、``import(`./dir/${foo}`)`` は無効です。
 - 自身のディレクトリーへのインポートはファイル名パターンを指定する必要があります: ``import(`./prefix-${foo}.js`)`` は有効ですが、``import(`./${foo}.js`)`` は無効です。
+- `with` オプションは、文字列リテラルの値のみを含むオブジェクトリテラルである必要があります。
 
 これらのルールは、バンドルされることを意図していないファイルを誤ってインポートすることを防ぐために強制されています。たとえば、これらのルールがなければ、`import(foo)` はファイルシステム内のすべてのファイルをバンドルしてしまいます。
 
 ## WebAssembly
 
-Vite はプリコンパイルされた `.wasm` ファイルをインポートする 2 つの方法をサポートしています: モジュールのエクスポートだけが必要な場合は [ES モジュール](#esm-integration)として直接インポートするか、インスタンス化を明示的に制御する必要がある場合は [`?init`](#manual-initialization) を使用します。
+Vite はプリコンパイルされた `.wasm` ファイルをインポートする 2 つの方法をサポートしています: モジュールのエクスポートだけが必要な場合は [ES モジュール](#as-es-module)として直接インポートするか、インスタンス化を明示的に制御する必要がある場合は [source phase imports](#with-source-phase-import) を使用します。
 
-### ESM 統合 {#esm-integration}
+::: warning SSR ビルドでは、Node.js 互換のランタイムのみサポートされています
+
+ファイルを読み込む汎用的な方法がないため、`.wasm` の直接インポート、source phase imports、`.wasm?init` の内部実装は `node:fs` モジュールに依存しています。これは、SSR ビルドにおいてこれらの機能は Node.js 互換のランタイムでのみ動作することを意味します。
+
+:::
+
+### ES モジュールとして {#as-es-module}
 
 `.wasm` ファイルを直接インポートできます。Vite はバイナリーからモジュールのインポートとエクスポートを読み取り、インスタンス化して、そのエクスポートを名前付き ES モジュールエクスポートとして再公開します:
 
@@ -692,11 +714,9 @@ export function add(a: number, b: number): number
 
 :::
 
-::: details Source Phase Imports のサポート
+### Source Phase Import を使用 {#with-source-phase-import}
 
-#### Source Phase Imports
-
-ESM Integration の提案では、`.wasm` ファイルに対する [source phase imports](https://github.com/tc39/proposal-source-phase-imports) も定義されています。これを使うと、インスタンス化せずにコンパイル済みの [`WebAssembly.Module`](https://developer.mozilla.org/ja/docs/WebAssembly/JavaScript_interface/Module) を取得でき、インスタンス化は完全に自分で行えます。これはインスタンス化を制御するための標準的な方法であり、[TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/#source-phase-imports) が安定版としてリリースされた後は、[`?init`](#manual-initialization) の推奨される代替手段となります:
+ESM Integration の提案では、`.wasm` ファイルに対する [source phase imports](https://github.com/tc39/proposal-source-phase-imports) も定義されています。これを使うと、インスタンス化せずにコンパイル済みの [`WebAssembly.Module`](https://developer.mozilla.org/ja/docs/WebAssembly/JavaScript_interface/Module) を取得でき、インスタンス化は完全に自分で行えます。この構文には TypeScript 7.1 以上が必要なことに注意してください。
 
 ```js
 import source mod from './example.wasm'
@@ -726,11 +746,27 @@ const instance = await WebAssembly.instantiate(mod, {
 const mod = await import.source('./example.wasm')
 ```
 
-:::
+### URL の取得 {#getting-the-url}
+
+Wasm ファイルの URL にアクセスする必要がある場合は、[明示的な URL のインポート](./assets#explicit-url-imports)を使用してアセットを解決してください:
+
+```js twoslash
+import 'vite/client'
+// ---cut---
+import wasmUrl from 'foo.wasm?url'
+
+const main = () => {
+  // `wasmUrl` を使用する
+}
+
+main()
+```
+
+::: details 非推奨の `.wasm?init`
 
 ### 手動での初期化 {#manual-initialization}
 
-モジュールをいつ、どのようにインスタンス化するかを制御する必要がある場合は、`?init` を使ってインポートします。デフォルトのエクスポートは、[`WebAssembly.Instance`](https://developer.mozilla.org/ja/docs/WebAssembly/JavaScript_interface/Instance) の Promise を返す初期化関数になります:
+Vite は、非標準の `.wasm?init` インポートをサポートしています。デフォルトのエクスポートは、[`WebAssembly.Instance`](https://developer.mozilla.org/ja/docs/WebAssembly/JavaScript_interface/Instance) の Promise を返す初期化関数になります:
 
 ```js twoslash
 import 'vite/client'
@@ -759,32 +795,7 @@ init({
 })
 ```
 
-本番ビルドでは、`assetsInlineLimit` よりも小さい `.wasm` ファイルが base64 文字列としてインライン化されます。それ以外の場合は、[静的アセット](./assets.md)として扱われ、オンデマンドでフェッチされます。
-
-::: warning SSR ビルドでは、Node.js 互換のランタイムのみサポートされています
-
-ファイルを読み込む汎用的な方法がないため、`.wasm` の直接インポート、source phase imports、`.wasm?init` の内部実装は `node:fs` モジュールに依存しています。これは、SSR ビルドにおいてこれらの機能は Node.js 互換のランタイムでのみ動作することを意味します。
-
 :::
-
-### WebAssembly モジュールへのアクセス
-
-もし `Module` オブジェクトにアクセスする必要がある場合、例えば複数回インスタンス化する場合は、[明示的な URL のインポート](./assets#explicit-url-imports)を使用してアセットを解決してから、インスタンス化を実行してください:
-
-```js twoslash
-import 'vite/client'
-// ---cut---
-import wasmUrl from 'foo.wasm?url'
-
-const main = async () => {
-  const responsePromise = fetch(wasmUrl)
-  const { module, instance } =
-    await WebAssembly.instantiateStreaming(responsePromise)
-  /* ... */
-}
-
-main()
-```
 
 ## Web Workers
 
@@ -842,9 +853,9 @@ import MyWorker from './worker?worker&url'
 
 CSP をデプロイするには、Vite 内部の理由により、特定のディレクティブまたは設定を行う必要があります。
 
-### [`'nonce-{RANDOM}'`](https://developer.mozilla.org/ja/docs/Web/HTTP/Headers/Content-Security-Policy/Sources#nonce-base64-value)
+### [`'nonce-{RANDOM}'`](https://developer.mozilla.org/ja/docs/Web/HTTP/Headers/Content-Security-Policy/Sources#nonce-ノンス値)
 
-[`html.cspNonce`](/config/shared-options#html-cspnonce) が設定された場合、Vite は任意の `<script>` および `<style>` タグに加えて、スタイルシートおよびモジュールプリロードのための `<link>` タグに、指定された値を持つ nonce 属性を追加します。`<style>` などの他のタグには nonce 属性を追加しないことに注意してください。それに加えて、このオプションを設定すると、Vite が meta タグ（`<meta property="csp-nonce" nonce="PLACEHOLDER" />`）を挿入するようになります。
+[`html.cspNonce`](/config/shared-options#html-cspnonce) が設定された場合、Vite は任意の `<script>` および `<style>` タグに加えて、スタイルシートおよびモジュールプリロードのための `<link>` タグに、指定された値を持つ nonce 属性を追加します。それに加えて、このオプションを設定すると、Vite が meta タグ（`<meta property="csp-nonce" nonce="PLACEHOLDER" />`）を挿入するようになります。
 
 `property="csp-nonce"` を持つ meta タグの nonce の値は、Vite により開発中とビルド後のいずれでも必要なときに利用されます。
 
@@ -914,9 +925,6 @@ Vite は、エントリーチャンクとそこから直接インポートされ
 
 実際のアプリケーションでは、Rollup は「共通の」チャンク（2 つ以上の他のチャンク間で共有されるコード）を生成することがよくあります。動的インポートと組み合わせると、次のシナリオが発生するのが非常に一般的です。
 
-<script setup>
-import graphSvg from '../images/graph.svg?raw'
-</script>
 <svg-image :svg="graphSvg" />
 
 最適化されていないシナリオでは、非同期チャンク `A` がインポートされると、ブラウザーは、共通チャンク `C` も必要と判断する前に、`A` を要求して解析する必要があります。これにより、余分なネットワークラウンドトリップが発生します。
@@ -950,3 +958,24 @@ Entry --> A ---> C
 この最適化は現在、CSS とアセットには適用されません。アセットを更新すると、それを参照するチャンクが無効化されます。ただし、無効化はカスケードしないため、無効化されたチャンクをインポートしているチャンクまでは無効化されません。
 
 この機能を有効にするには、[`build.chunkImportMap`](/config/build-options.md#build-chunkimportmap) を `true` に設定してください。
+
+<script setup>
+import { useRouter } from 'vitepress'
+import { watchPostEffect } from 'vue'
+import graphSvg from '../images/graph.svg?raw'
+
+const router = useRouter()
+const hashRedirects = new Map([
+  ['#esm-integration', '#as-es-module'],
+  ['#accessing-the-webassembly-module', '#getting-the-url'],
+])
+
+watchPostEffect(() => {
+  const hash = hashRedirects.get(router.route.hash)
+  if (typeof window !== 'undefined' && hash) {
+    void router.go(`${location.pathname}${location.search}${hash}`, {
+      replace: true,
+    })
+  }
+})
+</script>

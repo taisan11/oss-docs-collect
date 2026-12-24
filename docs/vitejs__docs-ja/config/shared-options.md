@@ -463,6 +463,8 @@ Lightning CSS の設定。すべての変換オプションは [Lightning CSS �
 
 `.json` ファイルからの名前付きインポートをサポートするかどうか。
 
+インポート属性が有効な場合、この設定に関わらず、`with { type: 'json' }` を使用したインポートではデフォルトエクスポートのみが公開されます。
+
 ## json.stringify
 
 - **型:** `boolean | 'auto'`
@@ -555,7 +557,7 @@ export default defineConfig({
 
 メッセージを記録するためのカスタムロガーを使用します。Vite の `createLogger` API を使って、デフォルトのロガーを取得し、例えば、メッセージを変更したり、特定の警告をフィルタリングしたりするようにカスタマイズできます。
 
-```js twoslash
+```ts twoslash
 import { createLogger, defineConfig } from 'vite'
 
 const logger = createLogger()

@@ -401,7 +401,7 @@ Vite プラグインは Vite 特有の目的を果たすフックを提供する
   - 既存の HTML に注入するタグ記述子オブジェクト（`{ tag, attrs, children }`）の配列。各タグは注入箇所を指定できます（デフォルトでは `<head>` の前）
   - 両方を含むオブジェクト `{ html, tags }`
 
-  デフォルトでは `order` は `undefined` で、このフックは HTML が変換された後に適用されます。Vite プラグインのパイプラインを通るべきスクリプトを挿入するためには、`order： 'pre'` を指定すると HTML を処理する前にフックが適用されます。`order： 'post'` は、`order` が未定義であるフックがすべて適用された後にフックを適用します。
+  デフォルトでは `order` は `undefined` で、このフックは HTML が変換された後に適用されます。Vite プラグインのパイプラインを通るべきスクリプトを挿入するためには、`order: 'pre'` を指定すると HTML を処理する前にフックが適用されます。`order: 'post'` は、`order` が未定義であるフックがすべて適用された後にフックを適用します。
 
   **基本的な例:**
 
@@ -564,7 +564,7 @@ function versionCheckPlugin(): Plugin {
 
 これは以下を通じて利用できます：
 
-- `RenderedChunk`（例：`renderChunk` や `augmentChunkHash` において）
+- `RenderedChunk`（例：`renderChunk`、`renderBundle`、`augmentChunkHash` において）
 - `OutputChunk` と `OutputAsset`（例：`generateBundle` や `writeBundle` において）
 
 `viteMetadata` が提供するもの：
